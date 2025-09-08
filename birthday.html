@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Birthday Surprise 🎉</title>
+<style>
+* {margin:0; padding:0; box-sizing:border-box;}
+body,html {width:100%; height:100%; font-family:'Segoe UI', sans-serif; overflow:hidden;}
+
+/* Slides */
+.slide {
+  position:absolute; top:0; left:0;
+  width:100%; height:100%;
+  display:flex; justify-content:center; align-items:center;
+  flex-direction:column; text-align:center;
+  transition:transform 1s ease, opacity 1s ease;
+}
+.hidden {opacity:0; pointer-events:none;}
+
+/* Backgrounds */
+#slide1 {background:linear-gradient(135deg,#ff6b6b,#ffb3b3);}
+#slide2 {background:linear-gradient(135deg,#fff5e6,#ffd480);}
+#slide3 {background:linear-gradient(135deg,#cceeff,#99ddff);}
+#slide4 {background:linear-gradient(135deg,#d9c2ff,#b399ff);}
+#slide5 {background:linear-gradient(135deg,#0a0a2a,#1a1a40); color:white;}
+
+/* Buttons */
+button {
+  padding:20px 50px; font-size:28px; font-weight:bold;
+  border:none; border-radius:25px; cursor:pointer;
+  box-shadow:0 8px 15px rgba(0,0,0,0.3);
+  transition: transform 0.3s;
+}
+button:hover { transform:scale(1.1); }
+
+/* Cake */
+.cake {font-size:120px; margin:20px;}
+
+/* Text */
+h2 {font-size:40px; margin-bottom:20px;}
+p {font-size:22px; max-width:90%;}
+
+/* Confetti + Fireworks Canvas */
+canvas {
+  position:fixed; top:0; left:0;
+  width:100%; height:100%;
+  pointer-events:none; z-index:10;
+}
+</style>
+</head>
+<body>
+
+<!-- Slide 1 -->
+<div id="slide1" class="slide">
+  <button onclick="goToSlide(2)">🎉 Click Me 🎉</button>
+</div>
+
+<!-- Slide 2 -->
+<div id="slide2" class="slide hidden">
+  <div class="cake" id="cake">🎂</div>
+  <button onclick="cutCake()">Click to Cut</button>
+</div>
+
+<!-- Slide 3 -->
+<div id="slide3" class="slide hidden">
+  <div class="cake" id="splitCake">🍰🍰</div>
+</div>
+
+<!-- Slide 4 -->
+<div id="slide4" class="slide hidden">
+  <div>
+    <h2>✨ Wishing You ✨</h2>
+    <p>May your day be filled with peace, love & endless smiles 💖</p>
+  </div>
+</div>
+
+<!-- Slide 5 -->
+<div id="slide5" class="slide hidden">
+  <div>
+    <h2>🎂 Happy Birthday Shreya 🎂</h2>
+    <p>You are truly special — may all your dreams come true ✨</p>
+  </div>
+</div>
+
+<!-- Confetti + Fireworks Canvas -->
+<canvas id="effects"></canvas>
+
+<!-- Background Music -->
+<audio id="music" autoplay loop>
+  <source src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_7c4b7ef4d3.mp3?filename=happy-birthday-to-you-piano-version-116447.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+let current = 1;
+const total = 5;
+const slides = [];
+for(let i=1;i<=total;i++) slides[i]=document.getElementById("slide"+i);
+
+function goToSlide(n){
+  slides[current].classList.add("hidden");
+  slides[n].classList.remove("hidden");
+  current = n;
+  if(n===3) launchConfetti();
+  if(n===4 || n===5) launchFireworks();
+}
+
+// Stage 2 -> 3
+function cutCake(){
+  goToSlide(3);
+  setTimeout(()=>goToSlide(4),3000); // Auto next after 3s
+  setTimeout(()=>goToSlide(5),7000); // Auto next after 7s
+}
+
+// Confetti
+function launchConfetti(){
+  const canvas=document.getElementById("effects");
+  const ctx=canvas.getContext("2d");
+  canvas.width=window.innerWidth;
+  canvas.height=window.innerHeight;
+  let particles=[];
+  for(let i=0;i<150;i++){
+    particles.push({
+      x:Math.random()*canvas.width,
+      y:Math.random()*canvas.height-200,
+      r:Math.random()*6+4,
+      d:Math.random()*5+2,
+      color:['#ff6b6b','#ffd93d','#6bf3ff','#c78bff'][Math.floor(Math.random()*4)]
+    });
+  }
+  function draw(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    particles.forEach(p=>{
+      ctx.fillStyle=p.color;
+      ctx.beginPath();
+      ctx.arc(p.x,p.y,p.r,0,2*Math.PI);
+      ctx.fill();
+      p.y+=p.d;
+      if(p.y>canvas.height) p.y=0;
+    });
+    requestAnimationFrame(draw);
+  }
+  draw();
+}
+
+// Fireworks
+function launchFireworks(){
+  const canvas=document.getElementById("effects");
+  const ctx=canvas.getContext("2d");
+  canvas.width=window.innerWidth;
+  canvas.height=window.innerHeight;
+  let fireworks=[];
+  function createFirework(){
+    let x=Math.random()*canvas.width;
+    let y=Math.random()*canvas.height/2;
+    let colors=['#ff4d4d','#ffff66','#66ff66','#66ccff','#ff99ff'];
+    for(let i=0;i<50;i++){
+      fireworks.push({
+        x:x, y:y,
+        dx:Math.random()*4-2,
+        dy:Math.random()*4-2,
+        life:100,
+        color:colors[Math.floor(Math.random()*colors.length)]
+      });
+    }
+  }
+  function draw(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    fireworks.forEach((f,i)=>{
+      ctx.fillStyle=f.color;
+      ctx.fillRect(f.x,f.y,2,2);
+      f.x+=f.dx; f.y+=f.dy; f.life--;
+      if(f.life<=0) fireworks.splice(i,1);
+    });
+    if(Math.random()<0.05) createFirework();
+    requestAnimationFrame(draw);
+  }
+  draw();
+}
+
+// Music fade-in
+const music=document.getElementById("music");
+music.volume=0;
+let vol=0;
+let fade=setInterval(()=>{
+  if(vol<1){vol+=0.01; music.volume=vol;} else clearInterval(fade);
+},100);
+</script>
+
+</body>
+</html>
